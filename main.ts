@@ -1,23 +1,17 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
 
-function main(): void {
-  const scriptDir = dirname(fileURLToPath(import.meta.url));
-  const reviewPath = join(scriptDir, "review.txt");
-  const review = readFileSync(reviewPath, "utf-8");
+// Resolve everything relative to this script file, never process.cwd().
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const reviewPath = join(scriptDir, "review.txt");
 
-  if (review.trim().length === 0) {
-    throw new Error("review.txt is empty");
-  }
-
-  const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (!outDir) {
-    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-  }
-
-  mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), review, "utf-8");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+if (!outDir) {
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-main();
+// Read the review and copy it verbatim to the output directory.
+const review = readFileSync(reviewPath, "utf8");
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), review, "utf8");
